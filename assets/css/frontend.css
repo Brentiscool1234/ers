@@ -129,6 +129,9 @@
 .ers-product-price { font-size: 38px; font-weight: 800; color: var(--ers-cta); }
 .ers-product-price del { color: var(--ers-muted); font-size: 22px; font-weight: 500; }
 .ers-price-note { color: var(--ers-muted); font-size: 13px; width: 100%; }
+.ers-price-label--starting { display: inline-flex; align-items: center; gap: 5px; color: var(--ers-primary); font-style: italic; font-weight: 700; font-size: 15px; width: 100%; }
+.ers-price-star { color: var(--ers-primary); }
+.ers-price-restrictions { color: var(--ers-muted); font-size: 12px; font-weight: 600; width: 100%; }
 
 /* ---------- Add to cart form ---------- */
 .ers-add-to-cart-form { display: grid; gap: 14px; }

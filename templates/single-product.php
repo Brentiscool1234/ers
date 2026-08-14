@@ -104,8 +104,17 @@ while ( have_posts() ) :
 
 					<?php if ( $highlights ) : ?>
 						<ul class="ers-product-highlights">
-							<?php foreach ( $highlights as $line ) : ?>
-								<li><?php echo wp_kses_post( $line ); ?></li>
+							<?php
+							foreach ( $highlights as $line ) :
+								// Support a "Bold label: description" format like the reference layout.
+								if ( false !== strpos( $line, ':' ) ) {
+									list( $label, $rest ) = array_map( 'trim', explode( ':', $line, 2 ) );
+									$html = '<strong>' . esc_html( $label ) . ':</strong> ' . esc_html( $rest );
+								} else {
+									$html = esc_html( $line );
+								}
+								?>
+								<li><?php echo wp_kses_post( $html ); ?></li>
 							<?php endforeach; ?>
 						</ul>
 					<?php else : ?>
@@ -119,8 +128,8 @@ while ( have_posts() ) :
 					$badge = apply_filters(
 						'ers_product_trust_badge',
 						array(
-							'title' => __( 'Clean, Safe & Insured', 'ers' ),
-							'text'  => __( 'Every rental is inspected and sanitized before and after your event.', 'ers' ),
+							'title' => __( 'Cleaned & Sanitized', 'ers' ),
+							'text'  => __( 'We clean and sanitize every unit before and after delivery.', 'ers' ),
 						),
 						$product
 					);
@@ -136,7 +145,10 @@ while ( have_posts() ) :
 					<?php endif; ?>
 
 					<div class="ers-product-price-row">
-						<span class="ers-price-label"><?php esc_html_e( 'Starting at', 'ers' ); ?></span>
+						<span class="ers-price-label ers-price-label--starting">
+							<span class="ers-price-star" aria-hidden="true">&#9733;</span>
+							<?php esc_html_e( 'Starting at', 'ers' ); ?>
+						</span>
 						<span class="ers-product-price"><?php echo wp_kses_post( $product->get_price_html() ); ?></span>
 						<?php if ( $product->get_deposit() > 0 ) : ?>
 							<span class="ers-price-note">
@@ -148,6 +160,13 @@ while ( have_posts() ) :
 								);
 								?>
 							</span>
+						<?php endif; ?>
+						<?php
+						// Small print under the price (e.g. "Restrictions may apply"). Filterable.
+						$restrictions = apply_filters( 'ers_product_price_note', __( '*Restrictions may apply', 'ers' ), $product );
+						if ( $restrictions ) :
+							?>
+							<span class="ers-price-restrictions"><?php echo esc_html( $restrictions ); ?></span>
 						<?php endif; ?>
 					</div>
 
