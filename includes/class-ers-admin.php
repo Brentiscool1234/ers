@@ -122,7 +122,27 @@ class ERS_Admin {
 	public function admin_assets( $hook ) {
 		wp_register_style( 'ers-admin', false, array(), ERS_VERSION );
 		wp_enqueue_style( 'ers-admin' );
-		$css = '.ers-order-status{display:inline-block;padding:2px 8px;border-radius:3px;font-size:12px;background:#eee}.ers-order-status--paid{background:#d1f0d8;color:#0a6b2c}.ers-order-status--pending{background:#fff3cd;color:#7a5b00}.ers-order-detail table{width:100%;border-collapse:collapse}.ers-order-detail th,.ers-order-detail td{text-align:left;padding:8px;border-bottom:1px solid #eee}';
+		$css = '.ers-order-status{display:inline-block;padding:2px 8px;border-radius:3px;font-size:12px;background:#eee}'
+			. '.ers-order-status--paid{background:#d1f0d8;color:#0a6b2c}.ers-order-status--pending{background:#fff3cd;color:#7a5b00}'
+			. '.ers-order-detail table{width:100%;border-collapse:collapse}.ers-order-detail th,.ers-order-detail td{text-align:left;padding:8px;border-bottom:1px solid #eee}'
+			. '.ers-gallery-list{list-style:none;margin:8px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}'
+			. '.ers-gallery-item{position:relative;width:72px;height:72px;border:1px solid #dcdcde;border-radius:4px;overflow:hidden;cursor:move;background:#f6f7f7}'
+			. '.ers-gallery-item img{width:100%;height:100%;object-fit:cover;display:block}'
+			. '.ers-gallery-remove{position:absolute;top:2px;right:2px;width:18px;height:18px;line-height:16px;padding:0;border:none;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px;cursor:pointer}'
+			. '.ers-gallery-item.ui-sortable-helper{opacity:.8}';
 		wp_add_inline_style( 'ers-admin', $css );
+
+		// Product gallery picker: only on the product add/edit screen.
+		$screen = get_current_screen();
+		if ( $screen && ERS_Post_Types::PRODUCT === $screen->post_type && in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			wp_enqueue_media();
+			wp_enqueue_script(
+				'ers-admin',
+				ERS_PLUGIN_URL . 'assets/js/admin.js',
+				array( 'jquery', 'jquery-ui-sortable' ),
+				ERS_VERSION,
+				true
+			);
+		}
 	}
 }

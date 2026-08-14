@@ -182,6 +182,43 @@ class ERS_Post_Types {
 			'side',
 			'high'
 		);
+
+		add_meta_box(
+			'ers_product_gallery',
+			__( 'Product Gallery', 'ers' ),
+			array( $this, 'render_gallery_meta_box' ),
+			self::PRODUCT,
+			'side',
+			'default'
+		);
+	}
+
+	/**
+	 * Render the Product Gallery picker.
+	 *
+	 * @param WP_Post $post Current post.
+	 */
+	public function render_gallery_meta_box( $post ) {
+		$ids = get_post_meta( $post->ID, '_ers_gallery', true );
+		$ids = $ids ? array_filter( array_map( 'absint', explode( ',', $ids ) ) ) : array();
+		?>
+		<div class="ers-gallery-metabox">
+			<p class="description"><?php esc_html_e( 'These images show as thumbnails in the gallery on the product page. Drag to reorder.', 'ers' ); ?></p>
+			<ul class="ers-gallery-list">
+				<?php foreach ( $ids as $id ) : ?>
+					<?php $img = wp_get_attachment_image( $id, 'thumbnail' ); ?>
+					<?php if ( $img ) : ?>
+						<li class="ers-gallery-item" data-id="<?php echo esc_attr( $id ); ?>">
+							<?php echo $img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<button type="button" class="ers-gallery-remove" aria-label="<?php esc_attr_e( 'Remove image', 'ers' ); ?>">&times;</button>
+						</li>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</ul>
+			<input type="hidden" id="ers_gallery" name="ers_gallery" value="<?php echo esc_attr( implode( ',', $ids ) ); ?>" />
+			<button type="button" class="button ers-gallery-add"><?php esc_html_e( 'Add gallery images', 'ers' ); ?></button>
+		</div>
+		<?php
 	}
 
 	/**
@@ -299,6 +336,15 @@ class ERS_Post_Types {
 
 		if ( isset( $_POST['ers_highlights'] ) ) {
 			update_post_meta( $post_id, '_ers_highlights', sanitize_textarea_field( wp_unslash( $_POST['ers_highlights'] ) ) );
+		}
+
+		if ( isset( $_POST['ers_gallery'] ) ) {
+			$gallery = array_filter( array_map( 'absint', explode( ',', wp_unslash( $_POST['ers_gallery'] ) ) ) );
+			if ( $gallery ) {
+				update_post_meta( $post_id, '_ers_gallery', implode( ',', $gallery ) );
+			} else {
+				delete_post_meta( $post_id, '_ers_gallery' );
+			}
 		}
 	}
 

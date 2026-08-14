@@ -24,24 +24,36 @@ while ( have_posts() ) :
 		continue;
 	}
 
-	// Collect gallery images: featured image + any images attached to the product.
+	// Collect gallery images: featured image first, then the Product Gallery.
 	$gallery_ids = array();
 	if ( has_post_thumbnail() ) {
 		$gallery_ids[] = get_post_thumbnail_id();
 	}
-	$attached = get_children(
-		array(
-			'post_parent'    => get_the_ID(),
-			'post_type'      => 'attachment',
-			'post_mime_type' => 'image',
-			'numberposts'    => 8,
-			'orderby'        => 'menu_order',
-			'order'          => 'ASC',
-		)
-	);
-	foreach ( (array) $attached as $att ) {
-		if ( ! in_array( $att->ID, $gallery_ids, true ) ) {
-			$gallery_ids[] = $att->ID;
+
+	$saved_gallery = get_post_meta( get_the_ID(), '_ers_gallery', true );
+	if ( $saved_gallery ) {
+		// Images explicitly chosen in the Product Gallery box.
+		foreach ( array_map( 'absint', explode( ',', $saved_gallery ) ) as $gid ) {
+			if ( $gid && ! in_array( $gid, $gallery_ids, true ) ) {
+				$gallery_ids[] = $gid;
+			}
+		}
+	} else {
+		// Fallback: any images attached to the product.
+		$attached = get_children(
+			array(
+				'post_parent'    => get_the_ID(),
+				'post_type'      => 'attachment',
+				'post_mime_type' => 'image',
+				'numberposts'    => 8,
+				'orderby'        => 'menu_order',
+				'order'          => 'ASC',
+			)
+		);
+		foreach ( (array) $attached as $att ) {
+			if ( ! in_array( $att->ID, $gallery_ids, true ) ) {
+				$gallery_ids[] = $att->ID;
+			}
 		}
 	}
 	$main_id = $gallery_ids ? $gallery_ids[0] : 0;
